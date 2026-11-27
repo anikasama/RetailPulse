@@ -1,0 +1,147 @@
+
+name: retailpulse
+
+services:
+
+  # ================================================
+  # REDPANDA - KAFKA-COMPATIBLE EVENT STREAMING
+  # ================================================
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v25.2.9
+    container_name: retailpulse-redpanda
+
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - 512M
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - internal://redpanda:9092,external://127.0.0.1:19092
+
+    ports:
+      - "127.0.0.1:19092:19092"
+      - "127.0.0.1:9644:9644"
+
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+
+    mem_limit: 768m
+
+    networks:
+      - retailpulse-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - rpk cluster health >/dev/null 2>&1
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+    restart: unless-stopped
+
+
+  # ================================================
+  # POSTGRESQL - ANALYTICS DATABASE
+  # ================================================
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: retailpulse-postgres
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-retailpulse}
+      POSTGRES_USER: ${POSTGRES_USER:-retailpulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-retailpulse_local_dev}
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+    mem_limit: 768m
+
+    networks:
+      - retailpulse-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-retailpulse} -d ${POSTGRES_DB:-retailpulse}
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+
+  # ================================================
+  # MINIO - S3-COMPATIBLE OBJECT STORAGE
+  # ================================================
+
+  minio:
+    image: minio/minio:latest
+    container_name: retailpulse-minio
+
+    command:
+      - server
+      - /data
+      - --console-address
+      - ":9001"
+
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-retailpulse_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-retailpulse_local_storage_key_2026}
+
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+
+    volumes:
+      - minio_data:/data
+
+    mem_limit: 512m
+
+    networks:
+      - retailpulse-network
+
+    restart: unless-stopped
+
+
+# ================================================
+# PERSISTENT STORAGE
+# ================================================
+
+volumes:
+  redpanda_data:
+    name: retailpulse-redpanda-data
+
+  postgres_data:
+    name: retailpulse-postgres-data
+
+  minio_data:
+    name: retailpulse-minio-data
+
+
+# ================================================
+# INTERNAL NETWORK
+# ================================================
+
+networks:
+  retailpulse-network:
+    name: retailpulse-network
+    driver: bridge

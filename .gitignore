@@ -1,0 +1,114 @@
+
+# ==================================================
+# PYTHON
+# ==================================================
+
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==================================================
+# ENVIRONMENT AND SECRETS
+# ==================================================
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+secrets/
+
+# ==================================================
+# DATASETS AND GENERATED DATA
+# ==================================================
+
+# Raw datasets
+data/raw/*
+!data/raw/.gitkeep
+
+# Generated lakehouse layers
+data/bronze/*
+!data/bronze/.gitkeep
+
+data/silver/*
+!data/silver/.gitkeep
+
+data/gold/*
+!data/gold/.gitkeep
+
+data/sample/*
+!data/sample/.gitkeep
+
+# Generated reports
+data/reports/*
+!data/reports/.gitkeep
+
+# Streaming checkpoints
+data/checkpoints/
+
+# ==================================================
+# LOGS
+# ==================================================
+
+logs/
+*.log
+
+# ==================================================
+# DATABASE AND STORAGE
+# ==================================================
+
+*.db
+*.sqlite
+*.sqlite3
+
+# ==================================================
+# SPARK
+# ==================================================
+
+spark-warehouse/
+metastore_db/
+derby.log/
+
+# ==================================================
+# DOCKER
+# ==================================================
+
+.docker/
+
+# ==================================================
+# EDITORS AND OPERATING SYSTEM
+# ==================================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==================================================
+# TEMPORARY FILES
+# ==================================================
+
+*.tmp
+*.bak
+*.old

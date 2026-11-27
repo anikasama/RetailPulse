@@ -1,0 +1,29 @@
+﻿# RetailPulse - Core Python Dependencies
+# Python 3.13
+
+# Data processing
+pandas==3.1.1
+numpy==2.5.5
+pyarrow==26.0.1
+pyspark==4.0.3
+
+# Database
+psycopg[binary]==3.3.9
+
+# Streaming
+kafka-python==3.0.13
+
+# Object storage
+minio==7.2.20
+
+# Dashboard
+streamlit==1.67.0
+
+# Configuration
+python-dotenv==1.2.4
+
+# Testing
+pytest==9.2.0
+
+# HTTP utilities
+requests==2.34.2
